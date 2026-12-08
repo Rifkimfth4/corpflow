@@ -11,6 +11,20 @@
 * **Operational Reporting:** One-click export of filtered ticket and procurement records into `.xlsx` (Excel) and `.pdf` formats.
 * **1-Click Recruiter Demo Access:** Instant role-switching on the login screen to test end-to-end workflows without manual account registration.
 
+## Screenshots
+
+### 1-Click Recruiter Demo & Sign-In
+![Login Screen](screenshots/login.png)
+
+### Executive Overview & Real-Time Audit Feed
+![Dashboard Overview](screenshots/overview.png)
+
+### Multi-Level Procurement Approval Workflow
+![Procurement Workflow](screenshots/procurement.png)
+
+### Immutable Audit Trail Modal
+![Audit Trail Logs](screenshots/audit-modal.png)
+
 ## Tech Stack
 
 * **Frontend:** React, TypeScript, Vite, Tailwind CSS, Lucide Icons, SheetJS (`xlsx`), `jsPDF` + `jspdf-autotable`
