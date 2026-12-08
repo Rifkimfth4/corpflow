@@ -1,0 +1,76 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Department {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  users     User[]
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id                   String               @id @default(uuid())
+  name                 String
+  email                String               @unique
+  passwordHash         String
+  role                 String               @default("STAFF") // STAFF | MANAGER | ADMIN
+  departmentId         String
+  department           Department           @relation(fields: [departmentId], references: [id])
+  createdTickets       Ticket[]             @relation("TicketRequester")
+  assignedTickets      Ticket[]             @relation("TicketAssignee")
+  procurementRequests  ProcurementRequest[] @relation("ProcurementRequester")
+  approvedProcurements ProcurementRequest[] @relation("ProcurementApprover")
+  auditLogs            AuditLog[]
+  createdAt            DateTime             @default(now())
+}
+
+model Ticket {
+  id           String    @id @default(uuid())
+  ticketCode   String    @unique
+  title        String
+  description  String
+  category     String    // HARDWARE | SOFTWARE | NETWORK | ACCESS
+  priority     String    @default("MEDIUM") // LOW | MEDIUM | HIGH | URGENT
+  status       String    @default("OPEN")   // OPEN | IN_PROGRESS | RESOLVED
+  requesterId  String
+  requester    User      @relation("TicketRequester", fields: [requesterId], references: [id])
+  assigneeId   String?
+  assignee     User?     @relation("TicketAssignee", fields: [assigneeId], references: [id])
+  resolvedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model ProcurementRequest {
+  id             String   @id @default(uuid())
+  requestCode    String   @unique
+  itemName       String
+  quantity       Int
+  estimatedPrice Int
+  justification  String
+  status         String   @default("PENDING") // PENDING | APPROVED | REJECTED | COMPLETED
+  rejectionNote  String?
+  requesterId    String
+  requester      User     @relation("ProcurementRequester", fields: [requesterId], references: [id])
+  approvedById   String?
+  approvedBy     User?    @relation("ProcurementApprover", fields: [approvedById], references: [id])
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  entityType String   // TICKET | PROCUREMENT
+  entityId   String
+  action     String
+  notes      String?
+  actorId    String
+  actor      User     @relation(fields: [actorId], references: [id])
+  createdAt  DateTime @default(now())
+}
